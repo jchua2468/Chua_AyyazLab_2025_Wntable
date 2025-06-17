@@ -1,1 +1,1 @@
-This repository contains all code corresponding to WNTable cells are indespensible to repair the intestinal epithelium 
+This repository contains all the code corresponding to "WNTable Cells are Indispensable to Repair the Intestinal Epithelium" Paper 
