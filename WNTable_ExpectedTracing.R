@@ -1,3 +1,7 @@
+
+### Lineage tracing overlap modelling
+
+
 library(ggplot2)
 library(dplyr)
 library(tidyr)
@@ -22,9 +26,11 @@ categorize_expression <- function(expr_vector, gene_name) {
 Epi_cluster_pp4_Day0BB@meta.data$Lgr5_Level <- categorize_expression(expr_data["Lgr5", ], "Lgr5")
 Epi_cluster_pp4_Day0BB@meta.data$Fgfbp1_Level <- categorize_expression(expr_data["Fgfbp1", ], "Fgfbp1")
 
+# Optional: Check how many are NA
 table(Epi_cluster_pp4_Day0BB@meta.data$Lgr5_Level, useNA = "always")
 table(Epi_cluster_pp4_Day0BB@meta.data$Fgfbp1_Level, useNA = "always")
 
+# Combine into unified label (include "Double_Neg" for double-negative)
 meta <- Epi_cluster_pp4_Day0BB@meta.data
 Epi_cluster_pp4_Day0BB@meta.data$CombinedLabel <- ifelse(
   !is.na(meta$Lgr5_Level) & !is.na(meta$Fgfbp1_Level),
@@ -38,6 +44,7 @@ Epi_cluster_pp4_Day0BB@meta.data$CombinedLabel <- ifelse(
   )
 )
 
+# Tabulate and convert to percentage per CellType
 label_table <- table(Epi_cluster_pp4_Day0BB@meta.data$CombinedLabel,
                      Epi_cluster_pp4_Day0BB@meta.data$Celltypes2)
 label_pct <- prop.table(label_table, margin = 2) * 100
@@ -52,9 +59,13 @@ color_levels <- c(
 )
 label_df$Label <- factor(label_df$Label, levels = color_levels)
 
+
+
+# Restrict to assumed tissue-generating compartments
 stem_df <- label_df %>%
   filter(CellType %in% c("CBC1", "CBC2", "TA"))
 
+# Define label classes
 lgr5_only_labels <- c("Lgr5_High", "Lgr5_Med", "Lgr5_Low")
 fgfbp1_only_labels <- c("Fgfbp1_High", "Fgfbp1_Med", "Fgfbp1_Low")
 double_pos_labels <- c("Lgr5_Pos/Fgfbp1_High", "Lgr5_Pos/Fgfbp1_Med", "Lgr5_Pos/Fgfbp1_Low")
